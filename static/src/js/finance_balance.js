@@ -21,8 +21,8 @@ export class FinanceBalanceDashboard extends Component {
             dateFrom: '',
             dateTo: '',
             specificDate: '',
-            chartData: { sales: 0, purchases: 0, profit: 0 },
-            lineData: { labels: [], sales: [], purchases: [] },
+            chartData: { sales: 0, purchases: 0, expenses: 0, profit: 0 },
+            lineData: { labels: [], sales: [], purchases: [], expenses: [] },
             loading: true,
             error: null,
             searchPanelCollapsed: false,
@@ -93,7 +93,12 @@ export class FinanceBalanceDashboard extends Component {
         
         try {
             const { dateFrom, dateTo } = this.getDateRange();
-            
+
+            if (dateFrom > dateTo) {
+                this.notification.add("La fecha 'desde' no puede ser posterior a 'hasta'.", { type: "danger" });
+                this.state.loading = false;
+                return;
+            }
             const result = await this.orm.call(
                 "finance.balance.analysis",
                 "get_balance_data",
@@ -103,6 +108,7 @@ export class FinanceBalanceDashboard extends Component {
             this.state.chartData = {
                 sales: result.sales || 0,
                 purchases: result.purchases || 0,
+                expenses: result.expenses || 0,
                 profit: result.profit || 0,
             };
 
@@ -110,6 +116,7 @@ export class FinanceBalanceDashboard extends Component {
                 labels: result.labels || [],
                 sales: result.sales_series || [],
                 purchases: result.purchases_series || [],
+                expenses: result.expenses_series || [],
             };
             
             setTimeout(() => this.renderChart(), 50);
@@ -117,8 +124,8 @@ export class FinanceBalanceDashboard extends Component {
         } catch (error) {
             console.error("Error al cargar datos:", error);
             this.state.error = error.message || "Error al cargar datos";
-            this.state.chartData = { sales: 0, purchases: 0, profit: 0 };
-            this.state.lineData = { labels: [], sales: [], purchases: [] };
+            this.state.chartData = { sales: 0, purchases: 0, expenses: 0, profit: 0 };
+            this.state.lineData = { labels: [], sales: [], purchases: [], expenses: [] };
         } finally {
             this.state.loading = false;
         }
@@ -172,6 +179,7 @@ export class FinanceBalanceDashboard extends Component {
         
         const sales = data.sales || 0;
         const purchases = data.purchases || 0;
+        const expenses = data.expenses || 0;
         const profit = data.profit || 0;
         
         const profitColor = profit >= 0 ? '#8fbf9f' : '#e0988f';
@@ -180,12 +188,12 @@ export class FinanceBalanceDashboard extends Component {
         this.chart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Ventas', 'Compras', 'Ganancia/Pérdida'],
+                labels: ['Ventas', 'Compras', 'Gastos', 'Ganancia/Pérdida'],
                 datasets: [{
                     label: 'Monto',
-                    data: [sales, purchases, profit],
-                    backgroundColor: ['#7ba7cc', '#d18bb0', profitColor],
-                    borderColor: ['#4f7da8', '#c25f92', profitBorder],
+                    data: [sales, purchases, expenses, profit],
+                    backgroundColor: ['#7ba7cc', '#d18bb0', '#f0b775', profitColor],
+                    borderColor: ['#4f7da8', '#c25f92', '#d98f3b', profitBorder],
                     borderWidth: 1,
                 }]
             },
@@ -224,6 +232,7 @@ export class FinanceBalanceDashboard extends Component {
         const labels = (line.labels || []).map(label => this.formatMonthLabel(label));
         const sales = line.sales || [];
         const purchases = line.purchases || [];
+        const expenses = line.expenses || [];
 
         const ctx = canvas.getContext('2d');
 
@@ -236,6 +245,10 @@ export class FinanceBalanceDashboard extends Component {
         const gradientPurchases = ctx.createLinearGradient(0, 0, 0, altura);
         gradientPurchases.addColorStop(0, 'rgba(216, 127, 168, 0.55)');
         gradientPurchases.addColorStop(1, 'rgba(216, 127, 168, 0.05)');
+
+        const gradientExpenses = ctx.createLinearGradient(0, 0, 0, altura);
+        gradientExpenses.addColorStop(0, 'rgba(240, 183, 117, 0.55)');
+        gradientExpenses.addColorStop(1, 'rgba(240, 183, 117, 0.05)');
 
         this.chartLine = new Chart(ctx, {
             type: 'line',
@@ -256,6 +269,15 @@ export class FinanceBalanceDashboard extends Component {
                     data: purchases,
                     borderColor: '#c25f92',
                     backgroundColor: gradientPurchases,
+                    tension: 0.2,
+                    fill: true,
+                    pointRadius: 3,
+                },
+                {
+                    label: 'Gastos',
+                    data: expenses,
+                    borderColor: '#d98f3b',
+                    backgroundColor: gradientExpenses,
                     tension: 0.2,
                     fill: true,
                     pointRadius: 3,

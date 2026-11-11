@@ -2,7 +2,7 @@
 <odoo>
     <!-- Acción de cliente para el tablero -->
     <record id="action_finance_balance" model="ir.actions.client">
-        <field name="name">Balance de Compras y Ventas</field>
+        <field name="name">Balance de Compras, Ventas y Gastos</field>
         <field name="tag">lacasanueva.finance_balance</field>
         <field name="target">current</field>
     </record>

@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import models, api
+from odoo.exceptions import UserError
+import datetime
 
 
 class FinanceBalanceAnalysis(models.AbstractModel):
@@ -8,6 +10,13 @@ class FinanceBalanceAnalysis(models.AbstractModel):
 
     @api.model
     def get_balance_data(self, date_from, date_to):
+        date_from = self._parse_date(date_from, 'desde')
+        date_to = self._parse_date(date_to, 'hasta')
+        if date_from > date_to:
+            raise UserError('La fecha "desde" no puede ser posterior a "hasta".')
+        date_from = str(date_from)
+        date_to = str(date_to)
+
         sales_domain = [
             ('date', '>=', date_from),
             ('date', '<=', date_to),
@@ -18,32 +27,43 @@ class FinanceBalanceAnalysis(models.AbstractModel):
             ('date_order', '<=', date_to),
             ('state', 'not in', ['draft', 'cancel', 'sent']),
         ]
+        expenses_domain = [
+            ('date', '>=', date_from),
+            ('date', '<=', date_to),
+            ('state', 'in', ['approved', 'done']),
+            ('company_id', 'in', self.env.companies.ids),
+        ]
 
         sales_total = self._read_order_amounts('sale.report', sales_domain, amount_field='price_subtotal', date_field='date')
         purchases_total = self._read_order_amounts('purchase.report', purchases_domain, amount_field='untaxed_total', date_field='date_order')
+        expenses_total = self._read_order_amounts('hr.expense', expenses_domain, amount_field='total_amount', date_field='date')
 
-        profit = sales_total - purchases_total
+        profit = sales_total - purchases_total - expenses_total
 
-        labels, sales_series, purchases_series = self._monthly_series(
-            sales_domain, purchases_domain, date_from, date_to
+        labels, sales_series, purchases_series, expenses_series = self._monthly_series(
+            sales_domain, purchases_domain, expenses_domain, date_from, date_to
         )
 
         return {
             'sales': sales_total,
             'purchases': purchases_total,
+            'expenses': expenses_total,
             'profit': profit,
             'labels': labels,
             'sales_series': sales_series,
             'purchases_series': purchases_series,
+            'expenses_series': expenses_series,
         }
 
-    def _read_amounts(self, domain, move_types):
-        data = self.env['account.move'].read_group(
-            domain + [('move_type', 'in', move_types)],
-            ['amount_untaxed'],
-            [],
-        )
-        return data[0]['amount_untaxed'] if data else 0.0
+    def _parse_date(self, value, label):
+        if not value:
+            raise UserError('La fecha "%s" es obligatoria.' % label)
+        if isinstance(value, str):
+            try:
+                return datetime.date.fromisoformat(value)
+            except ValueError:
+                raise UserError('Formato de fecha inválido para "%s".' % label)
+        return value
 
     def _read_order_amounts(self, model, domain, amount_field='price_subtotal', date_field='date'):
         data = self.env[model].read_group(
@@ -53,15 +73,17 @@ class FinanceBalanceAnalysis(models.AbstractModel):
         )
         return data[0][amount_field] if data else 0.0
 
-    def _monthly_series(self, sales_domain, purchases_domain, date_from, date_to):
+    def _monthly_series(self, sales_domain, purchases_domain, expenses_domain, date_from, date_to):
         months = self._list_months(date_from, date_to)
 
         sales_by_month = dict(self._order_amounts_by_month('sale.report', sales_domain, amount_field='price_subtotal', date_field='date'))
         purchases_by_month = dict(self._order_amounts_by_month('purchase.report', purchases_domain, amount_field='untaxed_total', date_field='date_order'))
+        expenses_by_month = dict(self._order_amounts_by_month('hr.expense', expenses_domain, amount_field='total_amount', date_field='date'))
 
         sales_series = [round(sales_by_month.get(m, 0.0), 2) for m in months]
         purchases_series = [round(purchases_by_month.get(m, 0.0), 2) for m in months]
-        return months, sales_series, purchases_series
+        expenses_series = [round(expenses_by_month.get(m, 0.0), 2) for m in months]
+        return months, sales_series, purchases_series, expenses_series
 
     def _amounts_by_month(self, domain_base, move_types):
         rows = self.env['account.move'].read_group(
