@@ -91,10 +91,38 @@
                             <input type="date" t-on-change="onApplyFilter" t-model="state.specificDate" class="form-control o_input" style="width: 180px;"/>
                         </div>
                     </t>
+
                 </div>
 
-                <div class="o_control_panel_actions d-flex align-items-center order-1 order-lg-2">
-                    <button class="btn btn-light o-dropdown dropdown-toggle" t-on-click="shareDashboard">
+                <!-- Selector visual de categorías de gráfico -->
+                <div class="o_control_panel_actions d-flex align-items-center order-1 order-lg-2 gap-2">
+                    <div class="btn-group d-flex flex-wrap" role="group">
+                        <button class="btn btn-sm"
+                                t-on-click="() => setCategories(['sales', 'purchases', 'expenses'])"
+                                t-att-class="state.selectedCategories.length === 3 ? 'btn-primary text-white' : 'btn-outline-secondary'"
+                                title="Todos">
+                            <i class="fa fa-layer-group"/> Todos
+                        </button>
+                        <button class="btn btn-sm"
+                                t-on-click="() => toggleCategory('sales')"
+                                t-att-class="state.selectedCategories.includes('sales') ? 'btn-primary text-white' : 'btn-outline-secondary'"
+                                title="Ventas">
+                            <i class="fa fa-shopping-cart"/> Ventas
+                        </button>
+                        <button class="btn btn-sm"
+                                t-on-click="() => toggleCategory('purchases')"
+                                t-att-class="state.selectedCategories.includes('purchases') ? 'btn-primary text-white' : 'btn-outline-secondary'"
+                                title="Compras">
+                            <i class="fa fa-truck"/> Compras
+                        </button>
+                        <button class="btn btn-sm"
+                                t-on-click="() => toggleCategory('expenses')"
+                                t-att-class="state.selectedCategories.includes('expenses') ? 'btn-primary text-white' : 'btn-outline-secondary'"
+                                title="Gastos">
+                            <i class="fa fa-wallet"/> Gastos
+                        </button>
+                    </div>
+                    <button class="btn btn-light o-dropdown dropdown-toggle ms-2" t-on-click="shareDashboard">
                         <i class="fa fa-share-alt"/> Compartir
                     </button>
                 </div>

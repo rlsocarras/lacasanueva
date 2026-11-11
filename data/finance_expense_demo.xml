@@ -22,7 +22,7 @@
             <field name="name">Gastos prueba balance (hecho)</field>
             <field name="employee_id" ref="hr.employee_admin"/>
             <field name="company_id" ref="base.main_company"/>
-            <field name="state">done</field>
+            <field name="state">approve</field>
             <field name="approval_state">approve</field>
         </record>
 
@@ -50,7 +50,7 @@
             <field name="product_id" ref="lcn_expense_product_test_v2"/>
             <field name="date">2026-11-08</field>
             <field name="total_amount_currency">85.50</field>
-            <field name="payment_mode">company_account</field>
+            <field name="payment_mode">own_account</field>
             <field name="company_id" ref="base.main_company"/>
             <field name="sheet_id" ref="lcn_expense_sheet_2026_11_approved"/>
         </record>
@@ -72,7 +72,7 @@
             <field name="product_id" ref="lcn_expense_product_test_v2"/>
             <field name="date">2026-10-22</field>
             <field name="total_amount_currency">60.00</field>
-            <field name="payment_mode">company_account</field>
+            <field name="payment_mode">own_account</field>
             <field name="company_id" ref="base.main_company"/>
             <field name="sheet_id" ref="lcn_expense_sheet_2026_10_done"/>
         </record>

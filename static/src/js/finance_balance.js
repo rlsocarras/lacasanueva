@@ -27,10 +27,9 @@ export class FinanceBalanceDashboard extends Component {
             error: null,
             searchPanelCollapsed: false,
             activeReport: 'balance',
+            selectedCategories: ['sales', 'purchases', 'expenses'],
         });
         
-        // ⭐ DEFINIR LOS MÉTODOS COMO FUNCIONES FLECHA EN setup()
-        // Esto los expone automáticamente al template
         this.formatCurrency = (value) => {
             return (value || 0).toFixed(2);
         };
@@ -56,6 +55,20 @@ export class FinanceBalanceDashboard extends Component {
             if (this.state.activeReport !== reportId) {
                 this.state.activeReport = reportId;
             }
+        };
+
+        this.setCategories = (categories) => {
+            this.state.selectedCategories = categories;
+            setTimeout(() => this.renderChart(), 50);
+        };
+
+        this.toggleCategory = (category) => {
+            const cats = [...this.state.selectedCategories];
+            const idx = cats.indexOf(category);
+            if (idx >= 0) cats.splice(idx, 1);
+            else cats.push(category);
+            this.state.selectedCategories = cats;
+            setTimeout(() => this.renderChart(), 50);
         };
 
         this.toggleSearchPanel = () => {
@@ -176,24 +189,55 @@ export class FinanceBalanceDashboard extends Component {
         
         const ctx = canvas.getContext('2d');
         const data = this.state.chartData;
-        
+        const selected = this.state.selectedCategories || [];
+
         const sales = data.sales || 0;
         const purchases = data.purchases || 0;
         const expenses = data.expenses || 0;
         const profit = data.profit || 0;
-        
-        const profitColor = profit >= 0 ? '#8fbf9f' : '#e0988f';
-        const profitBorder = profit >= 0 ? '#6fa383' : '#c47870';
+
+        const categoryDefs = {
+            sales: { label: 'Ventas', value: sales, bg: '#7ba7cc', border: '#4f7da8' },
+            purchases: { label: 'Compras', value: purchases, bg: '#d18bb0', border: '#c25f92' },
+            expenses: { label: 'Gastos', value: expenses, bg: '#f0b775', border: '#d98f3b' },
+        };
+
+        const labels = [];
+        const datasetData = [];
+        const bgColors = [];
+        const borderColors = [];
+
+        ['sales', 'purchases', 'expenses'].forEach(cat => {
+            if (selected.includes(cat)) {
+                const d = categoryDefs[cat];
+                labels.push(d.label);
+                datasetData.push(d.value);
+                bgColors.push(d.bg);
+                borderColors.push(d.border);
+            }
+        });
+
+        // Mostrar ganancia/pérdida solo cuando se ven compras y ventas (o todas)
+        const hasSales = selected.includes('sales');
+        const hasPurchases = selected.includes('purchases');
+        if ((hasSales || hasPurchases) && selected.length > 0) {
+            labels.push('Ganancia/Pérdida');
+            datasetData.push(profit);
+            const profitColor = profit >= 0 ? '#8fbf9f' : '#e0988f';
+            const profitBorder = profit >= 0 ? '#6fa383' : '#c47870';
+            bgColors.push(profitColor);
+            borderColors.push(profitBorder);
+        }
 
         this.chart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Ventas', 'Compras', 'Gastos', 'Ganancia/Pérdida'],
+                labels: labels,
                 datasets: [{
                     label: 'Monto',
-                    data: [sales, purchases, expenses, profit],
-                    backgroundColor: ['#7ba7cc', '#d18bb0', '#f0b775', profitColor],
-                    borderColor: ['#4f7da8', '#c25f92', '#d98f3b', profitBorder],
+                    data: datasetData,
+                    backgroundColor: bgColors,
+                    borderColor: borderColors,
                     borderWidth: 1,
                 }]
             },
@@ -236,7 +280,6 @@ export class FinanceBalanceDashboard extends Component {
 
         const ctx = canvas.getContext('2d');
 
-        // Degradado suave hacia abajo (efecto de sombra bajo la línea)
         const altura = canvas.height || 450;
         const gradientSales = ctx.createLinearGradient(0, 0, 0, altura);
         gradientSales.addColorStop(0, 'rgba(123, 167, 204, 0.55)');
@@ -250,39 +293,47 @@ export class FinanceBalanceDashboard extends Component {
         gradientExpenses.addColorStop(0, 'rgba(240, 183, 117, 0.55)');
         gradientExpenses.addColorStop(1, 'rgba(240, 183, 117, 0.05)');
 
+        const selected = this.state.selectedCategories || [];
+        const datasets = [];
+        if (selected.includes('sales')) {
+            datasets.push({
+                label: 'Ventas',
+                data: sales,
+                borderColor: '#4f7da8',
+                backgroundColor: gradientSales,
+                tension: 0.2,
+                fill: true,
+                pointRadius: 3,
+            });
+        }
+        if (selected.includes('purchases')) {
+            datasets.push({
+                label: 'Compras',
+                data: purchases,
+                borderColor: '#c25f92',
+                backgroundColor: gradientPurchases,
+                tension: 0.2,
+                fill: true,
+                pointRadius: 3,
+            });
+        }
+        if (selected.includes('expenses')) {
+            datasets.push({
+                label: 'Gastos',
+                data: expenses,
+                borderColor: '#d98f3b',
+                backgroundColor: gradientExpenses,
+                tension: 0.2,
+                fill: true,
+                pointRadius: 3,
+            });
+        }
+
         this.chartLine = new Chart(ctx, {
             type: 'line',
             data: {
                 labels: labels,
-                datasets: [
-                {
-                    label: 'Ventas',
-                    data: sales,
-                    borderColor: '#4f7da8',
-                    backgroundColor: gradientSales,
-                    tension: 0.2,
-                    fill: true,
-                    pointRadius: 3,
-                },
-                {
-                    label: 'Compras',
-                    data: purchases,
-                    borderColor: '#c25f92',
-                    backgroundColor: gradientPurchases,
-                    tension: 0.2,
-                    fill: true,
-                    pointRadius: 3,
-                },
-                {
-                    label: 'Gastos',
-                    data: expenses,
-                    borderColor: '#d98f3b',
-                    backgroundColor: gradientExpenses,
-                    tension: 0.2,
-                    fill: true,
-                    pointRadius: 3,
-                },
-                ]
+                datasets: datasets,
             },
             options: {
                 responsive: true,
