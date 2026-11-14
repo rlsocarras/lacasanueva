@@ -97,12 +97,12 @@
                 <!-- Selector visual de categorías de gráfico -->
                 <div class="o_control_panel_actions d-flex align-items-center order-1 order-lg-2 gap-2">
                     <div class="btn-group d-flex flex-wrap" role="group">
-                        <button class="btn btn-sm"
-                                t-on-click="() => setCategories(['sales', 'purchases', 'expenses'])"
-                                t-att-class="state.selectedCategories.length === 3 ? 'btn-primary text-white' : 'btn-outline-secondary'"
-                                title="Todos">
-                            <i class="fa fa-layer-group"/> Todos
-                        </button>
+                            <button class="btn btn-sm"
+                                    t-on-click="() => setCategories(['sales', 'purchases', 'expenses'])"
+                                    t-att-class="state.selectedCategories.length === 3 &amp;&amp; state.selectedCategories.includes('sales') &amp;&amp; state.selectedCategories.includes('purchases') &amp;&amp; state.selectedCategories.includes('expenses') ? 'btn-primary text-white' : 'btn-outline-secondary'"
+                                    title="Mostrar todos">
+                                <i class="fa fa-check-double"/> Todos
+                            </button>
                         <button class="btn btn-sm"
                                 t-on-click="() => toggleCategory('sales')"
                                 t-att-class="state.selectedCategories.includes('sales') ? 'btn-primary text-white' : 'btn-outline-secondary'"
@@ -120,6 +120,12 @@
                                 t-att-class="state.selectedCategories.includes('expenses') ? 'btn-primary text-white' : 'btn-outline-secondary'"
                                 title="Gastos">
                             <i class="fa fa-wallet"/> Gastos
+                        </button>
+                        <button class="btn btn-sm"
+                                t-on-click="() => toggleCategory('purchases_expenses')"
+                                t-att-class="state.selectedCategories.includes('purchases_expenses') ? 'btn-primary text-white' : 'btn-outline-secondary'"
+                                title="Compras + Gastos combinados">
+                            <i class="fa fa-compress-arrows-alt"/> Compras + Gastos
                         </button>
                     </div>
                     <button class="btn btn-light o-dropdown dropdown-toggle ms-2" t-on-click="shareDashboard">
@@ -182,45 +188,55 @@
                         </div>
 
                         <div class="row mt-4 mx-auto" style="max-width: 1097px;">
-                            <div class="col-md-3">
+                            <div t-if="state.selectedCategories.includes('sales')" class="col-6 col-md-2">
                                 <div class="card text-white" style="background-color: #7ba7cc;">
-                                    <div class="card-body text-center">
-                                        <h6 class="card-title">Ventas</h6>
-                                        <h3>
+                                    <div class="card-body text-center py-2">
+                                        <h6 class="card-title mb-1">Ventas</h6>
+                                        <h3 class="mb-0">
                                             <t t-esc="formatCurrency(state.chartData.sales)"/> $
                                         </h3>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div t-if="state.selectedCategories.includes('purchases') &amp;&amp; !state.selectedCategories.includes('purchases_expenses')" class="col-6 col-md-2">
                                 <div class="card text-white" style="background-color: #d18bb0;">
-                                    <div class="card-body text-center">
-                                        <h6 class="card-title">Compras</h6>
-                                        <h3>
+                                    <div class="card-body text-center py-2">
+                                        <h6 class="card-title mb-1">Compras</h6>
+                                        <h3 class="mb-0">
                                             <t t-esc="formatCurrency(state.chartData.purchases)"/> $
                                         </h3>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div t-if="state.selectedCategories.includes('expenses') &amp;&amp; !state.selectedCategories.includes('purchases_expenses')" class="col-6 col-md-2">
                                 <div class="card text-white" style="background-color: #f0b775;">
-                                    <div class="card-body text-center">
-                                        <h6 class="card-title">Gastos</h6>
-                                        <h3>
+                                    <div class="card-body text-center py-2">
+                                        <h6 class="card-title mb-1">Gastos</h6>
+                                        <h3 class="mb-0">
                                             <t t-esc="formatCurrency(state.chartData.expenses)"/> $
                                         </h3>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div t-if="state.selectedCategories.includes('purchases_expenses')" class="col-6 col-md-2">
+                                <div class="card text-white" style="background-color: #c478a0;">
+                                    <div class="card-body text-center py-2">
+                                        <h6 class="card-title mb-1">Compras + Gastos</h6>
+                                        <h3 class="mb-0">
+                                            <t t-esc="formatCurrency(state.chartData.purchases + state.chartData.expenses)"/> $
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div t-if="state.selectedCategories.includes('sales') || hasCostCategory()" class="col-6 col-md-2">
                                 <div class="card text-white"
                                      t-att-style="isProfit() ? 'background-color: #8fbf9f;' : 'background-color: #e0988f;'">
-                                    <div class="card-body text-center">
-                                        <h6 class="card-title">
+                                    <div class="card-body text-center py-2">
+                                        <h6 class="card-title mb-1">
                                             <t t-if="isProfit()">Ganancia</t>
                                             <t t-else="">Pérdida</t>
                                         </h6>
-                                        <h3>
+                                        <h3 class="mb-0">
                                             <t t-esc="formatAbsCurrency(state.chartData.profit)"/> $
                                         </h3>
                                     </div>

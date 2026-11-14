@@ -41,6 +41,11 @@ export class FinanceBalanceDashboard extends Component {
         this.isProfit = () => {
             return (this.state.chartData.profit || 0) >= 0;
         };
+
+        this.hasCostCategory = () => {
+            const cats = this.state.selectedCategories || [];
+            return cats.some(c => ['purchases', 'expenses', 'purchases_expenses'].includes(c));
+        };
         
         this.onFilterChange = async (ev) => {
             this.state.filterType = ev.target.value;
@@ -58,15 +63,23 @@ export class FinanceBalanceDashboard extends Component {
         };
 
         this.setCategories = (categories) => {
-            this.state.selectedCategories = categories;
+            this.state.selectedCategories = [...categories];
             setTimeout(() => this.renderChart(), 50);
         };
 
         this.toggleCategory = (category) => {
-            const cats = [...this.state.selectedCategories];
+            let cats = [...this.state.selectedCategories];
             const idx = cats.indexOf(category);
-            if (idx >= 0) cats.splice(idx, 1);
-            else cats.push(category);
+            if (idx >= 0) {
+                cats.splice(idx, 1);
+            } else {
+                if (category === 'purchases_expenses') {
+                    cats = cats.filter(c => c !== 'purchases' && c !== 'expenses');
+                } else if (category === 'purchases' || category === 'expenses') {
+                    cats = cats.filter(c => c !== 'purchases_expenses');
+                }
+                cats.push(category);
+            }
             this.state.selectedCategories = cats;
             setTimeout(() => this.renderChart(), 50);
         };
@@ -200,6 +213,12 @@ export class FinanceBalanceDashboard extends Component {
             sales: { label: 'Ventas', value: sales, bg: '#7ba7cc', border: '#4f7da8' },
             purchases: { label: 'Compras', value: purchases, bg: '#d18bb0', border: '#c25f92' },
             expenses: { label: 'Gastos', value: expenses, bg: '#f0b775', border: '#d98f3b' },
+            purchases_expenses: { 
+                label: 'Compras + Gastos', 
+                value: purchases + expenses, 
+                bg: '#c478a0', 
+                border: '#a05980' 
+            },
         };
 
         const labels = [];
@@ -207,20 +226,25 @@ export class FinanceBalanceDashboard extends Component {
         const bgColors = [];
         const borderColors = [];
 
-        ['sales', 'purchases', 'expenses'].forEach(cat => {
-            if (selected.includes(cat)) {
-                const d = categoryDefs[cat];
-                labels.push(d.label);
-                datasetData.push(d.value);
-                bgColors.push(d.bg);
-                borderColors.push(d.border);
+        const isSelected = (cat) => selected.includes(cat);
+        const categoryOrder = ['sales', 'purchases_expenses', 'purchases', 'expenses'];
+        
+        categoryOrder.forEach(cat => {
+            if (isSelected(cat)) {
+                if (cat === 'purchases_expenses' || !(isSelected('purchases_expenses') && (cat === 'purchases' || cat === 'expenses'))) {
+                    const d = categoryDefs[cat];
+                    labels.push(d.label);
+                    datasetData.push(d.value);
+                    bgColors.push(d.bg);
+                    borderColors.push(d.border);
+                }
             }
         });
 
-        // Mostrar ganancia/pérdida solo cuando se ven compras y ventas (o todas)
+        // Mostrar ganancia/pérdida solo cuando se ven ventas y (compras o gastos o combinado)
         const hasSales = selected.includes('sales');
-        const hasPurchases = selected.includes('purchases');
-        if ((hasSales || hasPurchases) && selected.length > 0) {
+        const hasCosts = selected.some(c => ['purchases', 'expenses', 'purchases_expenses'].includes(c));
+        if ((hasSales || hasCosts) && selected.length > 0) {
             labels.push('Ganancia/Pérdida');
             datasetData.push(profit);
             const profitColor = profit >= 0 ? '#8fbf9f' : '#e0988f';
@@ -306,27 +330,46 @@ export class FinanceBalanceDashboard extends Component {
                 pointRadius: 3,
             });
         }
-        if (selected.includes('purchases')) {
+
+        // Combinado: Compras + Gastos (una sola línea sumando ambas)
+        if (selected.includes('purchases_expenses')) {
+            const combined = purchases.map((val, i) => (val || 0) + (expenses[i] || 0));
+            const combinedGradient = ctx.createLinearGradient(0, 0, 0, altura);
+            combinedGradient.addColorStop(0, 'rgba(196, 120, 160, 0.55)');
+            combinedGradient.addColorStop(1, 'rgba(196, 120, 160, 0.05)');
             datasets.push({
-                label: 'Compras',
-                data: purchases,
-                borderColor: '#c25f92',
-                backgroundColor: gradientPurchases,
+                label: 'Compras + Gastos',
+                data: combined,
+                borderColor: '#a05980',
+                backgroundColor: combinedGradient,
                 tension: 0.2,
                 fill: true,
                 pointRadius: 3,
             });
-        }
-        if (selected.includes('expenses')) {
-            datasets.push({
-                label: 'Gastos',
-                data: expenses,
-                borderColor: '#d98f3b',
-                backgroundColor: gradientExpenses,
-                tension: 0.2,
-                fill: true,
-                pointRadius: 3,
-            });
+        } else {
+            // Individuales (solo si NO está el combinado)
+            if (selected.includes('purchases')) {
+                datasets.push({
+                    label: 'Compras',
+                    data: purchases,
+                    borderColor: '#c25f92',
+                    backgroundColor: gradientPurchases,
+                    tension: 0.2,
+                    fill: true,
+                    pointRadius: 3,
+                });
+            }
+            if (selected.includes('expenses')) {
+                datasets.push({
+                    label: 'Gastos',
+                    data: expenses,
+                    borderColor: '#d98f3b',
+                    backgroundColor: gradientExpenses,
+                    tension: 0.2,
+                    fill: true,
+                    pointRadius: 3,
+                });
+            }
         }
 
         this.chartLine = new Chart(ctx, {
