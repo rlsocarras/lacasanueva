@@ -76,3 +76,15 @@ class ManualStockImportLog(models.Model):
             'url': f'/web/content/{attachment.id}?download=true',
             'target': 'new',
         }
+
+    def action_export_lines_csv(self):
+        """Abre el wizard de exportación de líneas a CSV con esta importación precargada."""
+        self.ensure_one()
+        return {
+            'name': _('Exportar líneas a CSV'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'manual.stock.import.log.line.export.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_log_id': self.id},
+        }
