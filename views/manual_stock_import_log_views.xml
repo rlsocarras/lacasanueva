@@ -7,7 +7,8 @@
         <field name="binding_model_id" ref="model_manual_stock_import_log"/>
         <field name="state">code</field>
         <field name="code">
-view_id = env.ref('lacasanueva.view_manual_stock_import_log_line_export_wizard_form').id
+view = env['ir.ui.view'].search([('model', '=', 'manual.stock.import.log.line.export.wizard'), ('type', '=', 'form')], limit=1)
+view_id = view.id if view else False
 action = {
     'type': 'ir.actions.act_window',
     'res_model': 'manual.stock.import.log.line.export.wizard',
