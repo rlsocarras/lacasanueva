@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_manual_stock_import_log_line_export_wizard_form" model="ir.ui.view">
+        <field name="name">manual.stock.import.log.line.export.wizard.form</field>
+        <field name="model">manual.stock.import.log.line.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Exportar líneas a CSV">
+                <group string="Filtros">
+                    <field name="log_id"/>
+                    <field name="import_state"/>
+                    <field name="line_status"/>
+                    <field name="applied"/>
+                </group>
+                <footer>
+                    <button name="action_export_csv" type="object" string="Exportar a CSV" icon="fa-file-csv" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_export_log_lines_to_csv" model="ir.actions.act_window">
+        <field name="name">Exportar líneas a CSV</field>
+        <field name="res_model">manual.stock.import.log.line.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_manual_stock_import_log_line_export_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+</odoo>

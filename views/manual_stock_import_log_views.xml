@@ -24,6 +24,7 @@
             <form string="Histórico de importación">
                 <header>
                     <button name="action_download_original" type="object" string="Descargar archivo original" icon="fa-download" invisible="not attachment_id" groups="lacasanueva.group_gestionar_stock_manual"/>
+                    <button name="%(action_export_log_lines_to_csv)d" type="action" string="Exportar líneas a CSV" icon="fa-file-csv" groups="lacasanueva.group_gestionar_stock_manual" context="{'default_log_id': active_id}"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>

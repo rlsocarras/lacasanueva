@@ -38,6 +38,7 @@
         'views/product_product_views.xml',
         'views/website_templates.xml',
         'wizard/import_manual_stock_wizard_views.xml',
+        'wizard/import_log_export_wizard_views.xml',
         'views/manual_stock_import_log_views.xml',
         #'data/finance_expense_demo.xml',
         #'data/finance_purchase_demo.xml',
