@@ -12,7 +12,7 @@ action = {
     'res_model': 'manual.stock.import.log.line.export.wizard',
     'view_mode': 'form',
     'target': 'new',
-    'context': {'default_log_id': active_id},
+    'context': {'default_log_id': self.id},
 }
         </field>
     </record>
