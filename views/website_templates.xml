@@ -368,8 +368,7 @@
     <template id="product_manual_stock_in_product_item" inherit_id="website_sale.products_item" name="Product Manual Stock in Product Item" priority="99">
         <xpath expr="//div[hasclass('o_wsale_product_information_text')]" position="after">
             <t t-if="product and product.is_asociado and product.stock_display_mode == 'manual'">
-                <t t-set="current_variant" t-value="product.product_variant_id"/>
-                <t t-set="manual_qty" t-value="current_variant.manual_stock"/>
+                <t t-set="manual_qty" t-value="product.manual_stock_summary"/>
                 <div class="lcn-stock-container-item mt-1">
                     <div t-if="manual_qty &gt; 10" class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded small" style="background-color:#d1e7dd;color:#0a3622;border:1px solid #a3cfbb;">
                         <i class="fa fa-check-circle" style="color:#198754;"/>
