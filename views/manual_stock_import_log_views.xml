@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Acción de servidor para exportar líneas a CSV (debe ir antes de las vistas que la referencian) -->
+    <record id="action_export_lines_csv" model="ir.actions.server">
+        <field name="name">Exportar líneas a CSV</field>
+        <field name="model_id" ref="model_manual_stock_import_log"/>
+        <field name="binding_model_id" ref="model_manual_stock_import_log"/>
+        <field name="state">code</field>
+        <field name="code">
+action = {
+    'type': 'ir.actions.act_window',
+    'res_model': 'manual.stock.import.log.line.export.wizard',
+    'view_mode': 'form',
+    'target': 'new',
+    'context': {'default_log_id': active_id},
+}
+        </field>
+    </record>
+
     <record id="view_manual_stock_import_log_tree" model="ir.ui.view">
         <field name="name">manual.stock.import.log.tree</field>
         <field name="model">manual.stock.import.log</field>
@@ -24,6 +41,7 @@
             <form string="Histórico de importación">
                 <header>
                     <button name="action_download_original" type="object" string="Descargar archivo original" icon="fa-download" invisible="not attachment_id" groups="lacasanueva.group_gestionar_stock_manual"/>
+                    <button name="%(action_export_lines_csv)d" type="action" string="Exportar líneas a CSV" icon="fa-file-csv" groups="lacasanueva.group_gestionar_stock_manual"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -61,7 +79,6 @@
                         </field>
                 </sheet>
                 <footer>
-                    <button name="action_export_lines_csv" type="object" string="Exportar líneas a CSV" icon="fa-file-csv" groups="lacasanueva.group_gestionar_stock_manual"/>
                     <button string="Cancelar" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
