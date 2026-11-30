@@ -7,12 +7,14 @@
         <field name="binding_model_id" ref="model_manual_stock_import_log"/>
         <field name="state">code</field>
         <field name="code">
+view_id = env.ref('lacasanueva.view_manual_stock_import_log_line_export_wizard_form').id
 action = {
     'type': 'ir.actions.act_window',
     'res_model': 'manual.stock.import.log.line.export.wizard',
     'view_mode': 'form',
+    'view_id': view_id,
     'target': 'new',
-    'context': {'default_log_id': self.id},
+    'context': {'default_log_id': record.id},
 }
         </field>
     </record>
