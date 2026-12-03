@@ -5,3 +5,4 @@ access_manual_stock_import_log,manual.stock.import.log,model_manual_stock_import
 access_manual_stock_import_log_line,manual.stock.import.log.line,model_manual_stock_import_log_line,lacasanueva.group_gestionar_stock_manual,1,1,1,1,
 access_import_manual_stock_wizard,import.manual.stock.wizard,model_import_manual_stock_wizard,lacasanueva.group_gestionar_stock_manual,1,1,1,1,
 access_import_manual_stock_wizard_line,import.manual.stock.wizard.line,model_import_manual_stock_wizard_line,lacasanueva.group_gestionar_stock_manual,1,0,1,0,
+access_manual_stock_import_log_line_export_wizard,manual.stock.import.log.line.export.wizard,model_manual_stock_import_log_line_export_wizard,lacasanueva.group_gestionar_stock_manual,1,1,1,1,

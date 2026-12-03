@@ -11,6 +11,21 @@
                     <field name="line_status"/>
                     <field name="applied"/>
                 </group>
+                <group string="Campos a exportar" col="1">
+                    <div class="o_row">
+                        <div class="col"><label for="export_line_number"/><field name="export_line_number"/></div>
+                        <div class="col"><label for="export_key_value"/><field name="export_key_value"/></div>
+                        <div class="col"><label for="export_product"/><field name="export_product"/></div>
+                        <div class="col"><label for="export_current_stock"/><field name="export_current_stock"/></div>
+                        <div class="col"><label for="export_new_stock"/><field name="export_new_stock"/></div>
+                    </div>
+                    <div class="o_row">
+                        <div class="col"><label for="export_difference"/><field name="export_difference"/></div>
+                        <div class="col"><label for="export_status"/><field name="export_status"/></div>
+                        <div class="col"><label for="export_applied"/><field name="export_applied"/></div>
+                        <div class="col"><label for="export_notes"/><field name="export_notes"/></div>
+                    </div>
+                </group>
                 <footer>
                     <button name="action_export_csv" type="object" string="Exportar a CSV" icon="fa-file-csv" class="btn-primary"/>
                     <button string="Cancelar" class="btn-secondary" special="cancel"/>

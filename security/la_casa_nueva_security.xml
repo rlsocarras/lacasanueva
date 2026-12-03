@@ -29,4 +29,5 @@
             <field name="category_id" ref="module_category_lacasanueva"/>
             <field name="comment">Permite acceder al reporte de balance de ventas y compras</field>
         </record>
+
 </odoo>
